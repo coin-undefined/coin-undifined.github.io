@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>厦门云彩观赏地图 - 老厦门人带你看云彩</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: linear-gradient(to bottom, #e6f7ff, #f0f8ff, #ffffff);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="%23d1ebff" opacity="0.2" d="M30,20 Q50,10 70,20 Q90,30 85,50 Q90,70 70,80 Q50,90 30,80 Q10,70 15,50 Q10,30 30,20 Z"/></svg>');
+            background-size: 200px;
+            opacity: 0.15;
+            z-index: -1;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* 左侧标题区域 */
+        .title-section {
+            width: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 100, 150, 0.1);
+            margin-right: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .title-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to right, #4a9eff, #88c1ff, #4a9eff);
+        }
+        
+        .vertical-title {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 42px;
+            font-weight: bold;
+            letter-spacing: 12px;
+            color: #1a5b9e;
+            font-family: 'Ma Shan Zheng', cursive;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        
+        .title-decoration {
+            width: 80px;
+            height: 80px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="none" stroke="%234a9eff" stroke-width="2" d="M20,50 Q35,30 50,50 Q65,70 80,50"/></svg>') center no-repeat;
+            margin-bottom: 30px;
+        }
+        
+        .cloud-icon {
+            margin-top: 40px;
+            font-size: 28px;
+            color: #4a9eff;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* 右侧地图区域 */
+        .map-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 100, 150, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .map-header {
+            padding: 20px;
+            background: linear-gradient(to right, #1a5b9e, #2a7bc8);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .map-header h2 {
+            font-weight: 700;
+            font-size: 24px;
+        }
+        
+        .map-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .map-container {
+            flex: 1;
+            position: relative;
+            background: #eef7ff;
+            overflow: hidden;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+            background: #e6f2ff;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #map-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            max-width: 320px;
+            display: none;
+            border-left: 5px solid #4a9eff;
+            z-index: 100;
+        }
+        
+        .map-overlay h3 {
+            color: #1a5b9e;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #88c1ff;
+            font-size: 22px;
+        }
+        
+        .map-overlay p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .map-overlay .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        
+        .map-overlay .close-btn:hover {
+            color: #ff6b6b;
+        }
+        
+        .info-highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        /* 可移动对话框 */
+        .agent-dialog {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            height: 450px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .dialog-header {
+            background: linear-gradient(to right, #2a7bc8, #4a9eff);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+        }
+        
+        .dialog-title {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .dialog-controls button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+        
+        .dialog-controls button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .dialog-content {
+            flex: 1;
+            padding: 20px;
+            background: #f8fbff;
+            overflow-y: auto;
+        }
+        
+        .agent-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            color: #5a7fa3;
+            padding: 20px;
+        }
+        
+        .agent-placeholder i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #4a9eff;
+        }
+        
+        /* 标记点样式 */
+        .map-marker {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: #ff6b6b;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .map-marker:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+            background: #ff8e8e;
+        }
+        
+        .map-marker::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            background: inherit;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .map-marker.active {
+            background: #4a9eff;
+            z-index: 20;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .marker-label {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(26, 91, 158, 0.9);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .map-marker:hover .marker-label {
+            opacity: 1;
+        }
+        
+        /* 图例 */
+        .map-legend {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* 动画效果 */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(74, 158, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(74, 158, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 158, 255, 0); }
+        }
+        
+        .floating-cloud {
+            position: absolute;
+            opacity: 0.7;
+            z-index: 0;
+            animation: float 15s infinite ease-in-out;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .title-section {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 20px;
+                padding: 20px;
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .vertical-title {
+                writing-mode: horizontal-tb;
+                letter-spacing: 5px;
+                margin-top: 0;
+                margin-left: 20px;
+                font-size: 36px;
+            }
+            
+            .title-decoration {
+                margin-bottom: 0;
+                margin-right: 20px;
+            }
+            
+            .cloud-icon {
+                margin-top: 0;
+                margin-left: 20px;
+            }
+            
+            .agent-dialog {
+                width: 300px;
+                height: 400px;
+            }
+            
+            .map-overlay {
+                max-width: 280px;
+                left: 50%;
+                transform: translateX(-50%);
+                bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .vertical-title {
+                font-size: 28px;
+                letter-spacing: 3px;
+            }
+            
+            .agent-dialog {
+                width: 280px;
+                height: 380px;
+                right: 10px;
+                bottom: 10px;
+            }
+            
+            .map-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .map-header h2 {
+                font-size: 20px;
+            }
+            
+            .map-legend {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 浮动云彩装饰 -->
+    <div class="floating-cloud" style="top: 10%; left: 5%; font-size: 40px; color: #d1e7ff;">☁️</div>
+    <div class="floating-cloud" style="top: 15%; right: 8%; font-size: 60px; color: #e6f2ff;">☁️</div>
+    <div class="floating-cloud" style="top: 40%; left: 3%; font-size: 50px; color: #cce5ff;">☁️</div>
+    <div class="floating-cloud" style="bottom: 20%; right: 5%; font-size: 45px; color: #e6f2ff;">☁️</div>
+    
+    <div class="container">
+        <!-- 左侧标题区域 -->
+        <div class="title-section">
+            <div class="title-decoration"></div>
+            <div class="vertical-title">老厦门人带你看云彩</div>
+            <div class="cloud-icon">☁️</div>
+        </div>
+        
+        <!-- 右侧地图区域 -->
+        <div class="map-section">
+            <div class="map-header">
+                <div>
+                    <h2>厦门云彩观赏地图</h2>
+                    <div class="map-subtitle">点击标记点查看云彩观赏信息</div>
+                </div>
+                <div class="map-legend">
+                    <i class="fas fa-map-marker-alt"></i> 观云地点
+                </div>
+            </div>
+            
+            <div class="map-container">
+                <!-- 地图容器 - 使用精确的厦门地图 -->
+                <div id="map">
+                    <!-- 使用准确的厦门地图图片 -->
+                    <img id="map-image" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Xiamen_City_Area.svg/1200px-Xiamen_City_Area.svg.png" alt="厦门地图">
+                    
+                    <!-- 精确的标记点 -->
+                    <div class="map-marker" style="top: 42%; left: 38%;" data-location="鼓浪屿">
+                        <div class="marker-label">鼓浪屿</div>
+                    </div>
+                    <div class="map-marker" style="top: 48%; left: 52%;" data-location="环岛路">
+                        <div class="marker-label">环岛路</div>
+                    </div>
+                    <div class="map-marker" style="top: 35%; left: 60%;" data-location="五缘湾">
+                        <div class="marker-label">五缘湾</div>
+                    </div>
+                    <div class="map-marker" style="top: 60%; left: 45%;" data-location="曾厝垵">
+                        <div class="marker-label">曾厝垵</div>
+                    </div>
+                    <div class="map-marker" style="top: 55%; left: 65%;" data-location="云顶岩">
+                        <div class="marker-label">云顶岩</div>
+                    </div>
+                </div>
+                
+                <!-- 信息浮层 -->
+                <div class="map-overlay">
+                    <div class="close-btn"><i class="fas fa-times"></i></div>
+                    <h3 id="location-title">鼓浪屿</h3>
+                    <p id="location-info">鼓浪屿是观看日出云彩的绝佳地点。清晨时分，太阳从海平面升起，将天空染成金红色，云彩呈现出千变万化的形态。</p>
+                    <div id="location-details"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 可移动对话框 -->
+    <div class="agent-dialog">
+        <div class="dialog-header" id="dialog-header">
+            <div class="dialog-title">云彩助手</div>
+            <div class="dialog-controls">
+                <button id="minimize-btn"><i class="fas fa-window-minimize"></i></button>
+                <button id="close-dialog-btn"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="dialog-content">
+            <div class="agent-placeholder">
+                <i class="fas fa-robot"></i>
+                <h3>云彩知识助手</h3>
+                <p>这里将嵌入您的云彩知识Agent</p>
+                <p>您可以咨询任何关于厦门云彩的问题</p>
+                <div class="cloud-tips">
+                    <p><i class="fas fa-lightbulb"></i> 试试提问："厦门哪里看晚霞最好？"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 位置数据 - 精确信息
+        const locations = {
+            "鼓浪屿": {
+                info: "鼓浪屿是观看日出云彩的绝佳地点。清晨时分，太阳从海平面升起，将天空染成金红色，云彩呈现出千变万化的形态。",
+                bestTime: "清晨5:00-7:00 (夏季)",
+                cloudTypes: "积云、层积云、朝霞",
+                tips: "建议前往日光岩观景台，视野开阔无遮挡",
+                coordinates: "118.067°E, 24.448°N"
+            },
+            "环岛路": {
+                info: "环岛路沿途的海岸线长，视野开阔，特别适合观赏日落时的云彩变化。当夕阳西下，云彩被染成橘红色，与大海相映成趣。",
+                bestTime: "傍晚17:30-19:00 (全年)",
+                cloudTypes: "晚霞、高积云、卷云",
+                tips: "黄厝海滩段是最佳观赏点，可边骑行边欣赏",
+                coordinates: "118.182°E, 24.436°N"
+            },
+            "五缘湾": {
+                info: "五缘湾湿地公园水域广阔，云彩倒映在湖面上，形成独特的'天水一色'景观。这里特别适合观赏雨后的彩虹和积雨云。",
+                bestTime: "下午14:00-17:00 (雨后)",
+                cloudTypes: "积雨云、层云、彩虹",
+                tips: "湿地公园内的观鸟亭是绝佳拍摄点",
+                coordinates: "118.186°E, 24.532°N"
+            },
+            "曾厝垵": {
+                info: "曾厝垵渔村视角独特，既有传统渔村风貌，又有开阔海景。这里适合观赏低空的层云和平流雾景观，尤其在春夏之交。",
+                bestTime: "清晨6:00-8:00 (春季)",
+                cloudTypes: "层云、平流雾、碎云",
+                tips: "从渔村高处民宿的露台观赏效果最佳",
+                coordinates: "118.126°E, 24.435°N"
+            },
+            "云顶岩": {
+                info: "作为厦门岛内最高点，云顶岩是观赏云海和各类高海拔云层的绝佳位置。清晨常可见到壮观的云海奇观。",
+                bestTime: "清晨4:30-6:30 (秋季)",
+                cloudTypes: "云海、卷云、卷积云",
+                tips: "需提前了解天气情况，湿度大的清晨效果最佳",
+                coordinates: "118.196°E, 24.476°N"
+            }
+        };
+        
+        // 获取DOM元素
+        const markers = document.querySelectorAll('.map-marker');
+        const overlay = document.querySelector('.map-overlay');
+        const closeBtn = document.querySelector('.close-btn');
+        const locationTitle = document.getElementById('location-title');
+        const locationInfo = document.getElementById('location-info');
+        const locationDetails = document.getElementById('location-details');
+        
+        // 标记点点击事件
+        markers.forEach(marker => {
+            marker.addEventListener('click', function() {
+                const location = this.getAttribute('data-location');
+                const data = locations[location];
+                
+                // 更新信息
+                locationTitle.textContent = location;
+                locationInfo.textContent = data.info;
+                
+                // 创建详细信息HTML
+                locationDetails.innerHTML = `
+                    <p><strong>最佳观赏时间:</strong> <span class="info-highlight">${data.bestTime}</span></p>
+                    <p><strong>常见云彩类型:</strong> ${data.cloudTypes}</p>
+                    <p><strong>小贴士:</strong> ${data.tips}</p>
+                    <p><strong>精确坐标:</strong> ${data.coordinates}</p>
+                `;
+                
+                // 显示信息框
+                overlay.style.display = 'block';
+                
+                // 激活当前标记
+                markers.forEach(m => m.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // 关闭信息框
+        closeBtn.addEventListener('click', function() {
+            overlay.style.display = 'none';
+            markers.forEach(m => m.classList.remove('active'));
+        });
+        
+        // 对话框拖动功能
+        const dialog = document.querySelector('.agent-dialog');
+        const header = document.getElementById('dialog-header');
+        
+        let isDragging = false;
+        let currentX;
+        let currentY;
+        let initialX;
+        let initialY;
+        let xOffset = 0;
+        let yOffset = 0;
+        
+        header.addEventListener("mousedown", dragStart);
+        document.addEventListener("mouseup", dragEnd);
+        document.addEventListener("mousemove", drag);
+        
+        function dragStart(e) {
+            initialX = e.clientX - xOffset;
+            initialY = e.clientY - yOffset;
+            
+            if (e.target === header || e.target.closest('.dialog-header')) {
+                isDragging = true;
+            }
+        }
+        
+        function dragEnd(e) {
+            initialX = currentX;
+            initialY = currentY;
+            
+            isDragging = false;
+        }
+        
+        function drag(e) {
+            if (isDragging) {
+                e.preventDefault();
+                currentX = e.clientX - initialX;
+                currentY = e.clientY - initialY;
+                
+                xOffset = currentX;
+                yOffset = currentY;
+                
+                setTranslate(currentX, currentY, dialog);
+            }
+        }
+        
+        function setTranslate(xPos, yPos, el) {
+            el.style.transform = "translate3d(" + xPos + "px, " + yPos + "px, 0)";
+        }
+        
+        // 对话框控制按钮
+        document.getElementById('close-dialog-btn').addEventListener('click', function() {
+            dialog.style.display = 'none';
+        });
+        
+        // 添加一些浮动效果
+        document.querySelectorAll('.map-marker').forEach((marker, index) => {
+            marker.style.animation = `float ${4 + index*0.5}s ease-in-out infinite`;
+        });
+        
+        // 页面加载后显示欢迎信息
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                overlay.style.display = 'block';
+                locationTitle.textContent = '厦门云彩观赏指南';
+                locationInfo.textContent = '探索厦门最美的云彩观赏地点！点击地图上的标记点查看详细信息';
+                locationDetails.innerHTML = '<p>精选5个最佳观景点，包含鼓浪屿日出、环岛路日落等独特体验</p>';
+                
+                // 3秒后自动关闭
+                setTimeout(function() {
+                    overlay.style.display = 'none';
+                }, 5000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
